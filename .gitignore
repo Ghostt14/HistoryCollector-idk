@@ -1,0 +1,6 @@
+# Build output
+native/target
+dist
+out
+*.exe
+*.log

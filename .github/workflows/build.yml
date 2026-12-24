@@ -1,0 +1,31 @@
+name: Build Windows app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build native Windows app
+        run: cargo build --release --manifest-path native/Cargo.toml
+
+      - name: Copy the exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item native/target/release/EdgeDrop.exe dist/EdgeDrop.exe
+
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: EdgeDrop-Windows
+          path: dist/EdgeDrop.exe
+          if-no-files-found: error
